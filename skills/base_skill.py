@@ -72,7 +72,7 @@ class BaseSkill(ABC):
         """Return multiple candidate actions for SA blending, or None.
 
         Override in skills that produce multiple options (e.g.
-        PlaceAndRelease returns one action per viable grid cell).
+        ApproachAndAlign returns one action per compatible object).
         """
         return None
 

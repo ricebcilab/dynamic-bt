@@ -1,8 +1,8 @@
 """Skill: place a grasped object onto a safe empty spot on the table.
 
 Divides a safe area into a grid, finds unoccupied cells, and moves the
-EEF to the chosen cell before opening the gripper. Produces multiple
-candidate actions (one per viable cell) for SA blending.
+EEF to the nearest one before opening the gripper. Offers that move as
+one candidate action for SA blending.
 """
 
 import numpy as np
@@ -46,7 +46,7 @@ class PlaceAndRelease(BaseSkill):
         self.released = False
 
     def get_action(self, task_state):
-        """Move toward the nearest viable cell (non-SA mode)."""
+        """Move toward the nearest viable cell."""
         eef_pos = task_state['eef_pos']
         viable = self._get_viable_cells(task_state)
         if not viable:
@@ -55,13 +55,8 @@ class PlaceAndRelease(BaseSkill):
         return self._action_toward(best, task_state)
 
     def get_candidates(self, task_state):
-        """One candidate action per viable grid cell (SA mode)."""
-        viable = self._get_viable_cells(task_state)
-        if not viable:
-            return {"fallback": np.array(
-                [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])}
-        return {f"cell_{i}": self._action_toward(pos, task_state)
-                for i, pos in enumerate(viable)}
+        """The move to the nearest viable cell, as one candidate for SA blending."""
+        return {type(self).__name__: self.get_action(task_state)}
 
     # ------------------------------------------------------------------
     # Grid logic
